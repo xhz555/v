@@ -17,12 +17,13 @@ from urllib3.util.retry import Retry
 # ============================================
 
 # 每组最终保留数量（总计约 120）
+# 广西定制配额：近香港/新加坡/台湾，电信+移动双宽带
 GROUP_QUOTA = {
-    "HK": 15, "JP": 15, "SG": 15, "KR": 10, "TW": 10,   # 地区组
-    "CM": 15, "CU": 15, "CT": 15,                        # 运营商组：移动/联通/电信
-    "CF": 10,                                            # 通用组
+    "HK": 25, "SG": 20, "TW": 15, "JP": 10, "KR": 5,     # 地区组（广西经广州出境）
+    "CT": 25, "CM": 25, "CU": 5,                         # 电信/移动主力，联通兜底
+    "CF": 5,                                             # 通用组
 }
-GROUP_ORDER = ["HK", "JP", "SG", "KR", "TW", "CM", "CU", "CT", "CF"]
+GROUP_ORDER = ["HK", "SG", "TW", "JP", "KR", "CT", "CM", "CU", "CF"]
 
 MIN_IP_COUNT = 30        # 最终少于这个数判定异常，保留旧 ip.txt
 MAX_CANDIDATES = 600     # 参与存活验证的候选上限
@@ -53,9 +54,9 @@ FIXED_SOURCES = [
 
 # 按行标签分地区的源：(来源名, URL, 权重, 每地区候选上限)
 REGION_SOURCES = [
-    ("zip", "https://zip.cm.edu.kg/all.txt", 2, 60),
-    ("github", "https://raw.githubusercontent.com/JiangXi9527/CNJX/refs/heads/main/test-ip.txt", 2, 40),
-    ("github", "https://raw.githubusercontent.com/chris202010/yxip/refs/heads/main/city.txt", 2, 40),
+    ("zip", "https://zip.cm.edu.kg/all.txt", 2, 90),
+    ("github", "https://raw.githubusercontent.com/JiangXi9527/CNJX/refs/heads/main/test-ip.txt", 2, 60),
+    ("github", "https://raw.githubusercontent.com/chris202010/yxip/refs/heads/main/city.txt", 2, 60),
 ]
 
 REGION_KEYS = {
