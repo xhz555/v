@@ -19,11 +19,11 @@ from urllib3.util.retry import Retry
 # 每组最终保留数量（总计约 120）
 # 广西定制配额：近香港/新加坡/台湾，电信+移动双宽带
 GROUP_QUOTA = {
-    "HK": 25, "SG": 20, "TW": 15, "JP": 10, "KR": 5,     # 地区组（广西经广州出境）
+    "SG": 30, "JP": 25, "TW": 20, "HK": 15, "KR": 10,    # 稳定优先：SG/JP 线路稳，HK 中转拥堵降权
     "CT": 25, "CM": 25, "CU": 5,                         # 电信/移动主力，联通兜底
     "CF": 5,                                             # 通用组
 }
-GROUP_ORDER = ["HK", "SG", "TW", "JP", "KR", "CT", "CM", "CU", "CF"]
+GROUP_ORDER = ["SG", "JP", "TW", "HK", "KR", "CT", "CM", "CU", "CF"]
 
 MIN_IP_COUNT = 30        # 最终少于这个数判定异常，保留旧 ip.txt
 MAX_CANDIDATES = 600     # 参与存活验证的候选上限
@@ -50,6 +50,13 @@ FIXED_SOURCES = [
     ("CF", "cmliu", "https://raw.githubusercontent.com/cmliu/WorkerVless2sub/main/addressesapi.txt", 2),
     ("CF", "uouin", "https://api.uouin.com/cloudflare.html", 1),
     ("CF", "164746", "https://ip.164746.xyz", 1),
+    # 半小时更新的三网实测源（free-nodes/bestcf 聚合，2026-12 实测可用）
+    ("CF", "wetest", "https://bestcf.tools12345.com/wetest/ipv4.txt", 3),
+    ("CF", "uouin2", "https://bestcf.tools12345.com/uouin/all.txt", 3),
+    ("CF", "cfyes", "https://bestcf.tools12345.com/cfyes/ipv4.txt", 3),
+    # 天诚地区中转源（HK/SG 落地，广西优先）
+    ("HK", "tiancheng", "https://bestcf.tools12345.com/tiancheng/hk.txt", 2),
+    ("SG", "tiancheng", "https://bestcf.tools12345.com/tiancheng/sg.txt", 2),
 ]
 
 # 按行标签分地区的源：(来源名, URL, 权重, 每地区候选上限)
@@ -135,7 +142,11 @@ class Candidate:
         return ".".join(self.ip.split(".")[:3])
 
 
+BLOCKED_IPS = {"162.159.198.1"}  # 聚合站每份文件首行的广告占位 IP
+
 def add_candidate(pool, value, group, source, weight):
+    if value.split(":")[0] in BLOCKED_IPS:
+        return
     parsed = parse_ip_port(value)
     if not parsed:
         return
